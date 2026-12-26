@@ -1,0 +1,37 @@
+# Knowledge Quest — préparation Android (PWA)
+
+Ce dossier contient ton application d'origine, préparée pour être installable sur Android comme une application web (PWA).
+
+## Contenu
+- `index.html` : ton application d'origine, conservée et complétée avec les références PWA.
+- `manifest.json` : nom, icônes et comportement d'installation.
+- `sw.js` : service worker pour le cache de la page et la gestion des mises à jour.
+- `icons/` : icônes 192×192 et 512×512.
+
+## Publication gratuite avec GitHub Pages
+1. Crée un compte sur https://github.com/ si tu n'en as pas.
+2. Crée un nouveau dépôt, par exemple `knowledge-quest`.
+3. Pour GitHub Pages gratuit, choisis un dépôt public. Attention : le code source sera alors visible publiquement.
+4. Décompresse ce ZIP sur ton ordinateur.
+5. Dans le dépôt GitHub, fais **Add file > Upload files**, puis envoie `index.html`, `manifest.json`, `sw.js` et le dossier `icons` (pas le dossier parent).
+6. Valide avec **Commit changes**.
+7. Ouvre **Settings > Pages**. Dans **Build and deployment**, choisis **Deploy from a branch**, puis `main` et `/ (root)`, et enregistre.
+8. Attends quelques minutes. GitHub Pages affichera une adresse du type `https://TON-PSEUDO.github.io/knowledge-quest/`.
+
+## Installer sur Android
+1. Ouvre l'adresse publiée dans Chrome sur ton téléphone.
+2. Attends le chargement, puis ouvre le menu ⋮ de Chrome.
+3. Choisis **Installer l'application** ou **Ajouter à l'écran d'accueil**.
+4. Confirme. L'icône Knowledge Quest apparaîtra sur l'écran d'accueil.
+
+## Mettre à jour plus tard
+1. Modifie `index.html` sur ton ordinateur.
+2. Remplace le fichier dans le dépôt GitHub (ou envoie les fichiers modifiés).
+3. Valide avec **Commit changes**.
+4. Rouvre l'application sur le téléphone avec une connexion Internet. La page récupère la version publiée la plus récente. Si l'ancienne version reste affichée, ferme complètement l'application puis relance-la.
+
+## À savoir
+- Le projet utilise Tailwind via CDN et les polices Google Fonts : une connexion Internet est nécessaire pour ces ressources.
+- Les progrès sont actuellement enregistrés dans le `localStorage` du navigateur/appareil. Ils ne se synchronisent pas automatiquement entre plusieurs appareils. Évite d'effacer les données de Chrome si tu veux conserver ta progression.
+- Ton code contient une fonction d'export de sauvegarde JSON dans l'application : utilise-la périodiquement pour garder une copie de tes données.
+- Le ZIP prépare l'installation PWA, mais la publication sur GitHub Pages reste à effectuer depuis ton compte.

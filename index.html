@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Knowledge Quest V2 — Le Jardin des Connaissances</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FFFDF8;
+      --purple: #B96AE8;
+      --purple-dark: #8743BD;
+      --yellow: #FFD34E;
+      --yellow-dark: #D6A118;
+      --orange: #FF963F;
+      --orange-dark: #C96614;
+      --turquoise: #48C5C0;
+      --turquoise-dark: #28948F;
+      --blue: #48A9E8;
+      --blue-dark: #277CB5;
+      --green: #65C98A;
+      --green-dark: #3B9C61;
+      --coral: #F47778;
+      --coral-dark: #C6494B;
+      --gray-ui: #E9E8EC;
+      --ink: #242131;
+      --muted: #6C697A;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background: #F4EFE6;
+      color: var(--ink);
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+    }
+
+    /* App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: var(--bg-cream);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 60px rgba(48, 38, 66, 0.12);
+      overflow-x: hidden;
+    }
+
+    /* Warm editorial card with top-left soft highlight */
+    .kq-card {
+      background: #FFFFFF;
+      border: 2px solid #EFEAE0;
+      border-radius: 24px;
+      box-shadow: 0 6px 0 #ECE5D8, inset 2px 2px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Tactile 3D pill buttons */
+    .btn-3d {
+      border-radius: 18px;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 110ms cubic-bezier(0.22, 1, 0.36, 1), filter 120ms ease;
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+    .btn-3d:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-purple { background: var(--purple); color: #fff; box-shadow: 0 5px 0 var(--purple-dark), inset 0 2px 0 rgba(255,255,255,0.35); }
+    .btn-purple:active:not(:disabled) { box-shadow: 0 1px 0 var(--purple-dark); }
+
+    .btn-yellow { background: var(--yellow); color: #4A3200; box-shadow: 0 5px 0 var(--yellow-dark), inset 0 2px 0 rgba(255,255,255,0.55); }
+    .btn-yellow:active:not(:disabled) { box-shadow: 0 1px 0 var(--yellow-dark); }
+
+    .btn-turquoise { background: var(--turquoise); color: #fff; box-shadow: 0 5px 0 var(--turquoise-dark), inset 0 2px 0 rgba(255,255,255,0.35); }
+    .btn-turquoise:active:not(:disabled) { box-shadow: 0 1px 0 var(--turquoise-dark); }
+
+    .btn-green { background: var(--green); color: #fff; box-shadow: 0 5px 0 var(--green-dark), inset 0 2px 0 rgba(255,255,255,0.35); }
+    .btn-green:active:not(:disabled) { box-shadow: 0 1px 0 var(--green-dark); }
+
+    .btn-coral { background: var(--coral); color: #fff; box-shadow: 0 5px 0 var(--coral-dark), inset 0 2px 0 rgba(255,255,255,0.3); }
+    .btn-coral:active:not(:disabled) { box-shadow: 0 1px 0 var(--coral-dark); }
+
+    .btn-gray { background: var(--gray-ui); color: #7B7888; box-shadow: 0 5px 0 #CECCD4; }
+
+    /* Circular path nodes */
+    .path-node {
+      width: 74px;
+      height: 74px;
+      border-radius: 9999px;
+      border: 4px solid #FFFDF8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease, background 280ms ease;
+    }
+    .path-node:active:not(:disabled) {
+      transform: translateY(4px) scale(0.97);
+    }
+
+    /* 10 Priority Animations */
+    @keyframes idleBreathe {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.02); }
+    }
+    @keyframes waveHello {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      75% { transform: rotate(6deg); }
+    }
+    @keyframes mascotJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-20px) scale(1.07) rotate(-4deg); }
+      65% { transform: translateY(-8px) scale(1.03) rotate(3deg); }
+    }
+    @keyframes mascotSleep {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(3px) rotate(1.5deg); }
+    }
+    @keyframes zzzFloat {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.7); }
+      40% { opacity: 1; }
+      100% { opacity: 0; transform: translate(12px, -24px) scale(1.15); }
+    }
+    @keyframes starPop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.3) rotate(-25deg); }
+      60% { opacity: 1; transform: translateY(-4px) scale(1.2) rotate(10deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+    @keyframes nodePulse {
+      0%, 100% { box-shadow: 0 7px 0 var(--purple-dark), 0 0 0 0 rgba(185, 106, 232, 0.45); }
+      50% { box-shadow: 0 7px 0 var(--purple-dark), 0 0 0 12px rgba(185, 106, 232, 0); }
+    }
+    @keyframes flameGrow {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.28) rotate(-4deg); }
+      100% { transform: scale(1); }
+    }
+    @keyframes chestShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-7deg) scale(1.05); }
+      40% { transform: rotate(7deg) scale(1.08); }
+      60% { transform: rotate(-5deg) scale(1.06); }
+      80% { transform: rotate(5deg) scale(1.04); }
+    }
+    @keyframes floatReward {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, -18px) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -68px) scale(0.9); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pathDraw {
+      from { stroke-dashoffset: 600; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .anim-idle { animation: idleBreathe 3s ease-in-out infinite; }
+    .anim-wave { animation: waveHello 1.2s ease-in-out 2; transform-origin: bottom center; }
+    .anim-jump { animation: mascotJump 0.72s cubic-bezier(0.22, 1, 0.36, 1) 2; }
+    .anim-sleep { animation: mascotSleep 3.8s ease-in-out infinite; }
+    .anim-star { animation: starPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim-pulse-node { animation: nodePulse 2.2s ease-in-out infinite; }
+    .anim-flame { animation: flameGrow 0.5s ease-out; }
+    .anim-chest-shake { animation: chestShake 0.55s ease-in-out; }
+    .anim-float-reward { animation: floatReward 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-pop { animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim-shake { animation: gentleShake 0.32s ease-in-out; }
+    .anim-path-stroke { stroke-dasharray: 600; animation: pathDraw 1.2s ease-out forwards; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+
+  <meta name="theme-color" content="#FFFDF8">
+  <meta name="description" content="Knowledge Quest V2 — Le Jardin des Connaissances">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[100]"></canvas>
+
+  <script>
+    /**
+     * KNOWLEDGE QUEST V2 — Le Jardin des Connaissances
+     * Single-file architecture:
+     * 1. Storage & Migration (SCHEMA_VERSION = 2)
+     * 2. Pedagogical Data & Real Client-Side Course Parser ("Mon cours")
+     * 3. FSRS-inspired Spaced Repetition Engine
+     * 4. Custom Vector Illustrations (Axolotl, Orbi, Pico, Milo, Chests, Garden layers)
+     * 5. Canvas Confetti & 10 Priority Animations
+     * 6. 5-Tab UI (Parcours, Mon cours, Collection, Quêtes, Profil) + Exercise Runner
+     */
+
+    const STORAGE_KEY = 'knowledge_quest_v2_state';
+    const SCHEMA_VERSION = 2;
+
+    const TIERS_META = [
+      { key: 'reveil', name: 'Réveil', label: '1. RÉVEIL', subtitle: 'Découvrir & reconnaître', color: '#48C5C0', shadow: '#28948F', xp: 20, companion: 'pico' },
+      { key: 'ancrage', name: 'Ancrage', label: '2. ANCRAGE', subtitle: 'Mémoriser activement', color: '#48A9E8', shadow: '#277CB5', xp: 30, companion: 'orbi' },
+      { key: 'connexions', name: 'Connexions', label: '3. CONNEXIONS', subtitle: 'Causes & comparaisons', color: '#B96AE8', shadow: '#8743BD', xp: 40, companion: 'milo' },
+      { key: 'defi', name: 'Grand Défi', label: '4. GRAND DÉFI', subtitle: 'Synthèse & mobilisation', color: '#FF963F', shadow: '#C96614', xp: 60, companion: 'axolotl' },
+      { key: 'entretien', name: 'Entretien', label: '5. ENTRETIEN', subtitle: 'Révisions espacées FSRS', color: '#65C98A', shadow: '#3B9C61', xp: 35, companion: 'orbi' }
+    ];
+
+    const ACCESSORIES = [
+      { id: 'backpack', name: 'Sac aventurier', cost: 0, icon: '🎒', desc: 'Équipement d’origine de l’axolotl' },
+      { id: 'beret', name: 'Béret créatif', cost: 35, icon: '🎨', desc: 'Un air d’explorateur parisien' },
+      { id: 'crown', name: 'Couronne du Savoir', cost: 75, icon: '👑', desc: 'Pour les maîtres des chapitres' },
+      { id: 'glasses', name: 'Lunettes rondes', cost: 40, icon: '👓', desc: 'Inspirées de notre ami Orbi' },
+      { id: 'scarf', name: 'Écharpe chaude', cost: 30, icon: '🧣', desc: 'Prêt pour le Sommet de la maîtrise' },
+      { id: 'loupe', name: 'Loupe de Milo', cost: 45, icon: '🔍', desc: 'Pour repérer chaque détail' }
+    ];
+
+    const SAMPLE_COURSES = {
+      ses: {
+        subject: 'SES',
+        title: 'Croissance économique & progrès technique',
+        text: `Croissance économique : augmentation soutenue de la production de biens et services (mesurée par le PIB réel) sur une longue période.
+Facteurs de production : le travail et le capital contribuent à la croissance extensive.
+Productivité globale des facteurs (PGF) : part de la croissance qui n'est pas expliquée par la quantité de travail et de capital, elle mesure donc le progrès technique.
+Croissance endogène : théorie développée notamment à partir de 1986 selon laquelle l'innovation et le capital humain s'auto-entretiennent.
+Destruction créatrice : concept de Schumpeter (1942) : les innovations remplacent les activités anciennes, ce qui entraîne des mutations d'emplois.
+Exemple : l'essor de l'informatique transforme les secteurs industriels et crée de nouveaux métiers.`
+      },
+      hggsp: {
+        subject: 'HGGSP',
+        title: 'La Guerre froide : équilibre de la terreur',
+        text: `Guerre froide (1947-1991) : affrontement idéologique, politique et indirect entre les États-Unis et l'URSS sans conflit militaire direct entre eux.
+Bipolarisation : organisation du monde en deux blocs antagonistes autour de Washington et Moscou.
+Dissuasion nucléaire : stratégie reposant sur la menace de destruction mutuelle assurée, car chaque bloc dispose de l'arme atomique.
+Coexistence pacifique : période à partir de 1956 marquée par la recherche d'un dialogue limité tout en maintenant la rivalité.
+Exemple : la crise de Cuba en 1962 pousse les deux puissances à installer le téléphone rouge pour éviter l'escalade.`
+      }
+    };
+
+    const INITIAL_CHAPTERS = [
+      {
+        id: 'hggsp-guerre-paix',
+        subject: 'HGGSP',
+        theme: 'Faire la guerre, faire la paix',
+        title: 'Faire la guerre, faire la paix',
+        bannerColor: '#8743BD',
+        sourceLabel: 'Cours HGGSP — Terminale',
+        notions: [
+          {
+            id: 'n-conv',
+            title: 'Guerre conventionnelle',
+            definition: 'Conflit armé entre États réguliers utilisant des forces militaires classiques et encadré par le droit international.',
+            date: 'XIXe–XXe s.',
+            cause: 'Tensions géopolitiques ou territoriales entre États souverains.',
+            sourceQuote: '« La guerre conventionnelle oppose des armées régulières selon des règles reconnues. »',
+            lastReviewed: Date.now() - 86400 * 1000,
+            successes: 2,
+            errors: 0,
+            usedHint: false,
+            stability: 2.2,
+            nextReviewAt: Date.now() - 3600 * 1000,
+            masteryLevel: 'Comprise'
+          },
+          {
+            id: 'n-clausewitz',
+            title: 'Clausewitz & guerre absolue',
+            definition: 'Pour Carl von Clausewitz, la guerre est la continuation de la politique par d’autres moyens.',
+            date: '1832',
+            cause: 'Montée aux extrêmes théorique limitée dans la réalité par les frictions et la politique.',
+            sourceQuote: '« La guerre est un acte de violence destiné à contraindre l’adversaire à exécuter notre volonté. »',
+            lastReviewed: Date.now() - 172800 * 1000,
+            successes: 1,
+            errors: 1,
+            usedHint: true,
+            stability: 1.0,
+            nextReviewAt: Date.now() - 1200 * 1000,
+            masteryLevel: 'Hésitante'
+          },
+          {
+            id: 'n-asym',
+            title: 'Guerre asymétrique',
+            definition: 'Affrontement entre deux acteurs aux moyens militaires très inégaux, recourant à la guérilla ou à des tactiques indirectes.',
+            date: 'Fin XXe–XXIe s.',
+            cause: 'Impossibilité pour un acteur faible d’affronter frontalement une superpuissance.',
+            sourceQuote: '« L’asymétrie repose sur l’évitement du combat frontal conventionnel. »',
+            lastReviewed: Date.now() - 72000 * 1000,
+            successes: 3,
+            errors: 0,
+            usedHint: false,
+            stability: 4.5,
+            nextReviewAt: Date.now() + 86400 * 2000,
+            masteryLevel: 'Maîtrisée'
+          }
+        ],
+        tiers: [
+          {
+            tierIndex: 0,
+            status: 'completed',
+            perfect: true,
+            exercises: [
+              {
+                type: 'qcm',
+                notionId: 'n-conv',
+                prompt: 'Qu’est-ce qu’une guerre conventionnelle ?',
+                hint: 'Pense aux armées régulières d’États.',
+                options: [
+                  'Un conflit entre États réguliers avec des forces classiques',
+                  'Un différend commercial sans recours aux armes',
+                  'Une attaque exclusivement numérique et anonyme'
+                ],
+                answer: 0,
+                explanation: 'La guerre conventionnelle oppose des forces militaires régulières entre États souverains.'
+              },
+              {
+                type: 'blank',
+                notionId: 'n-clausewitz',
+                prompt: 'Selon Clausewitz, la guerre est la continuation de la ________ par d’autres moyens.',
+                hint: 'Elle relève des décisions de l’État.',
+                chips: ['politique', 'météo', 'chimie', 'mode'],
+                answer: 'politique',
+                explanation: 'C’est la célèbre formule de Carl von Clausewitz dans De la guerre (1832).'
+              }
+            ]
+          },
+          {
+            tierIndex: 1,
+            status: 'current',
+            perfect: false,
+            exercises: [
+              {
+                type: 'match',
+                notionId: 'n-asym',
+                prompt: 'Associe chaque notion à sa caractéristique clé :',
+                hint: 'Compare la symétrie des moyens militaires.',
+                pairs: [
+                  { left: 'Guerre asymétrique', right: 'Moyens très inégaux' },
+                  { left: 'Clausewitz (1832)', right: 'Guerre & politique' }
+                ],
+                explanation: 'L’asymétrie désigne un écart important de puissance et de tactiques.'
+              },
+              {
+                type: 'qcm',
+                notionId: 'n-asym',
+                prompt: 'Quelle méthode caractérise le mieux une guerre asymétrique ?',
+                hint: 'On cherche à contourner un front classique.',
+                options: [
+                  'La guérilla et les actions indirectes',
+                  'Une bataille rangée de blindés en plaine',
+                  'Un traité douanier bilatéral'
+                ],
+                answer: 0,
+                explanation: 'Face à une armée plus puissante, l’acteur faible emploie des tactiques non conventionnelles.'
+              }
+            ]
+          },
+          {
+            tierIndex: 2,
+            status: 'locked',
+            perfect: false,
+            exercises: [
+              {
+                type: 'qcm',
+                notionId: 'n-clausewitz',
+                prompt: 'Pourquoi la « guerre absolue » de Clausewitz reste-t-elle un concept théorique ?',
+                hint: 'Pense aux frictions et aux objectifs politiques.',
+                options: [
+                  'Les frictions, l’incertitude et la politique limitent l’escalade',
+                  'Parce que les États n’ont plus d’armées depuis 1832',
+                  'Parce qu’elle est interdite par le droit climatique'
+                ],
+                answer: 0,
+                explanation: 'La guerre réelle est toujours encadrée par des limites matérielles et politiques.'
+              }
+            ]
+          },
+          {
+            tierIndex: 3,
+            status: 'locked',
+            perfect: false,
+            exercises: [
+              {
+                type: 'synthesis',
+                notionId: 'n-asym',
+                prompt: 'Synthèse : explique avec tes mots pourquoi une superpuissance peut peiner dans une guerre asymétrique.',
+                hint: 'Parle de l’adaptation tactique, du terrain ou du coût politique.',
+                modelAnswer: 'Car l’adversaire évite le combat frontal, se fond dans le terrain/la population et cherche l’usure dans la durée.',
+                explanation: 'La supériorité technologique ne garantit pas une victoire rapide face à une guérilla durable.'
+              }
+            ]
+          },
+          {
+            tierIndex: 4,
+            status: 'locked',
+            perfect: false,
+            exercises: [
+              {
+                type: 'blank',
+                notionId: 'n-conv',
+                prompt: 'Le palier Entretien réactive en priorité les notions ________ avant l’oubli.',
+                hint: 'Celles dont la stabilité FSRS est la plus faible.',
+                chips: ['fragiles', 'inconnues', 'inutiles', 'finies'],
+                answer: 'fragiles',
+                explanation: 'La répétition espacée cible en premier les connaissances à faible stabilité.'
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      schemaVersion: SCHEMA_VERSION,
+      tab: 'parcours', // parcours | cours | collection | quetes | profil
+      activeChapterId: 'hggsp-guerre-paix',
+      streak: 6,
+      streakProtected: true,
+      xp: 380,
+      gems: 95,
+      hearts: 5,
+      mascotState: 'wave', // wave | idle | jump | sleep | thinking | sad
+      equippedAccessory: 'backpack',
+      ownedAccessories: ['backpack'],
+      flamePulse: false,
+      chests: [
+        { id: 'c-classic', tier: 'Classique', color: '#FF963F', rewardGems: 25, state: 'closed' },
+        { id: 'c-rare', tier: 'Rare', color: '#48A9E8', rewardGems: 50, state: 'closed' },
+        { id: 'c-legend', tier: 'Légendaire', color: '#B96AE8', rewardGems: 90, state: 'closed' }
+      ],
+      medals: [
+        { id: 'm1', title: 'Première session', icon: '🌱', unlocked: true },
+        { id: 'm2', title: 'Première semaine', icon: '🔥', unlocked: false },
+        { id: 'm3', title: 'Chapitre terminé', icon: '🏆', unlocked: false },
+        { id: 'm4', title: 'Sans indice', icon: '🧠', unlocked: true },
+        { id: 'm5', title: 'Maîtrise parfaite', icon: '⭐', unlocked: false },
+        { id: 'm6', title: 'Importateur', icon: '📚', unlocked: false }
+      ],
+      quests: [
+        { id: 'q1', title: 'Réviser 3 notions fragiles', progress: 1, target: 3, rewardGems: 25, rewardXp: 30, claimed: false },
+        { id: 'q2', title: 'Terminer 1 palier du parcours', progress: 0, target: 1, rewardGems: 30, rewardXp: 40, claimed: false },
+        { id: 'q3', title: 'Répondre sans indice (2 fois)', progress: 1, target: 2, rewardGems: 20, rewardXp: 25, claimed: false }
+      ],
+      chapters: INITIAL_CHAPTERS,
+      modalTier: null,
+      session: null,
+      draftCourse: {
+        subject: 'SES',
+        title: '',
+        text: '',
+        parsedNotions: null
+      },
+      floatingReward: null,
+      toast: null,
+      chapterCelebration: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        if (parsed.schemaVersion !== SCHEMA_VERSION) {
+          return structuredClone(DEFAULT_STATE);
+        }
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          modalTier: null,
+          session: null,
+          floatingReward: null,
+          toast: null,
+          chapterCelebration: null
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        const snapshot = {
+          ...state,
+          modalTier: null,
+          session: null,
+          floatingReward: null,
+          toast: null,
+          chapterCelebration: null
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+      } catch (e) {
+        console.warn('localStorage error:', e);
+      }
+    }
+
+    /* Confetti Canvas Engine */
+    let confettiParticles = [];
+    let confettiRaf = null;
+    function launchConfetti(count = 42) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const ctx = canvas.getContext('2d');
+      const colors = ['#B96AE8', '#FFD34E', '#FF963F', '#48C5C0', '#65C98A', '#F47778'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: canvas.width / 2 + (Math.random() - 0.5) * 160,
+          y: canvas.height * 0.35 + (Math.random() - 0.5) * 60,
+          vx: (Math.random() - 0.5) * 10,
+          vy: -Math.random() * 11 - 4,
+          size: Math.random() * 7 + 5,
+          color: colors[i % colors.length],
+          rot: Math.random() * Math.PI,
+          vRot: (Math.random() - 0.5) * 0.25,
+          life: 1
+        });
+      }
+      if (!confettiRaf) tickConfetti(canvas, ctx);
+    }
+
+    function tickConfetti(canvas, ctx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiParticles = confettiParticles.filter(p => p.life > 0.02);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.38;
+        p.rot += p.vRot;
+        p.life -= 0.014;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+        ctx.restore();
+      });
+      if (confettiParticles.length > 0) {
+        confettiRaf = requestAnimationFrame(() => tickConfetti(canvas, ctx));
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiRaf = null;
+      }
+    }
+
+    function showToast(message) {
+      state.toast = message;
+      render();
+      clearTimeout(window.__kqToast);
+      window.__kqToast = setTimeout(() => {
+        state.toast = null;
+        render();
+      }, 2400);
+    }
+
+    function triggerFloatingReward(text) {
+      state.floatingReward = { id: Date.now(), text };
+      render();
+      clearTimeout(window.__kqFloat);
+      window.__kqFloat = setTimeout(() => {
+        state.floatingReward = null;
+        render();
+      }, 1250);
+    }
+
+    /* FSRS-inspired Engine */
+    function updateNotionSRS(notion, isCorrect, usedHint) {
+      notion.lastReviewed = Date.now();
+      notion.usedHint = usedHint;
+      if (isCorrect) {
+        notion.successes += 1;
+        const gain = usedHint ? 1.25 : 1.85;
+        notion.stability = Math.max(0.8, notion.stability * gain);
+      } else {
+        notion.errors += 1;
+        notion.stability = Math.max(0.5, notion.stability * 0.45);
+        if (state.hearts > 0) state.hearts -= 1; // Non-blocking: always allow fragile review
+      }
+      const days = Math.max(0.25, notion.stability);
+      notion.nextReviewAt = Date.now() + days * 86400 * 1000;
+
+      if (notion.stability >= 4.0) notion.masteryLevel = 'Maîtrisée';
+      else if (notion.stability >= 2.0) notion.masteryLevel = 'Comprise';
+      else if (notion.errors > notion.successes) notion.masteryLevel = 'Oubliée';
+      else notion.masteryLevel = 'Hésitante';
+    }
+
+    /* Real Client-Side Course Parser ("Mon cours") */
+    function parseCourseText(subject, title, rawText) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 8);
+      const parsed = [];
+
+      lines.forEach((line, idx) => {
+        const dateMatch = line.match(/\b(1[5-9]\d{2}|20\d{2})\b/);
+        const hasCausality = /\b(car|donc|entraîne|conséquence|permet|provoque|ainsi)\b/i.test(line);
+        const isExample = /^exemple\s*[:—-]/i.test(line);
+        const colonIdx = line.indexOf(':');
+        let notionTitle = `Notion ${idx + 1}`;
+        let def = line;
+
+        if (colonIdx > 2 && colonIdx < 52) {
+          notionTitle = line.slice(0, colonIdx).replace(/\([^)]*\)/g, '').trim();
+          def = line.slice(colonIdx + 1).trim();
+        } else {
+          const estMatch = line.match(/^([^.,;]{3,42})\s+(est|désigne|correspond)\s+/i);
+          if (estMatch) notionTitle = estMatch[1].trim();
+          else notionTitle = line.split(' ').slice(0, 4).join(' ').replace(/[:.,;]/g, '');
+        }
+
+        parsed.push({
+          id: `n-parsed-${Date.now()}-${idx}`,
+          title: notionTitle || `Notion ${idx + 1}`,
+          definition: def || line,
+          date: dateMatch ? dateMatch[0] : '',
+          cause: hasCausality ? 'Relation de causalité détectée dans le cours' : '',
+          isExample,
+          sourceQuote: `« ${line} »`,
+          lastReviewed: 0,
+          successes: 0,
+          errors: 0,
+          usedHint: false,
+          stability: 1.0,
+          nextReviewAt: Date.now(),
+          masteryLevel: 'Hésitante'
+        });
+      });
+
+      return parsed.slice(0, 8);
+    }
+
+    function buildChapterFromParsed(subject, title, notions) {
+      const exList = notions.map((n, idx) => {
+        const distractors = notions.filter((_, j) => j !== idx).map(x => x.title);
+        while (distractors.length < 2) distractors.push('Notion hors programme');
+        const options = [n.title, distractors[0], distractors[1]];
+        return {
+          type: 'qcm',
+          notionId: n.id,
+          prompt: `D’après ton cours, quelle notion correspond à : « ${n.definition.slice(0, 120)}${n.definition.length > 120 ? '…' : ''} » ?`,
+          hint: n.date ? `Repère temporel dans le texte : ${n.date}.` : 'Relis attentivement la définition source.',
+          options,
+          answer: 0,
+          explanation: `Source exacte : ${n.sourceQuote}`
+        };
+      });
+
+      const first = notions[0];
+      const blankWord = first.title.split(' ')[0];
+
+      return {
+        id: `ch-${Date.now()}`,
+        subject: subject || 'HGGSP',
+        theme: 'Cours importé',
+        title: title || 'Nouveau chapitre',
+        bannerColor: subject === 'SES' ? '#48A9E8' : subject === 'Histoire' ? '#FF963F' : '#65C98A',
+        sourceLabel: 'Texte personnel importé',
+        notions,
+        tiers: [
+          { tierIndex: 0, status: 'current', perfect: false, exercises: exList.slice(0, 2) },
+          {
+            tierIndex: 1, status: 'locked', perfect: false,
+            exercises: [{
+              type: 'blank',
+              notionId: first.id,
+              prompt: `Complète la notion clé du cours : « ________ » — ${first.definition.slice(0, 85)}…`,
+              hint: `Commence par « ${blankWord.slice(0, 2)} ».`,
+              chips: [blankWord, 'Facteur', 'Hypothèse', 'Marge'],
+              answer: blankWord,
+              explanation: `Source : ${first.sourceQuote}`
+            }]
+          },
+          {
+            tierIndex: 2, status: 'locked', perfect: false,
+            exercises: exList.slice(Math.min(1, exList.length - 1), Math.min(3, exList.length))
+          },
+          {
+            tierIndex: 3, status: 'locked', perfect: false,
+            exercises: [{
+              type: 'synthesis',
+              notionId: first.id,
+              prompt: `Synthèse : explique avec tes mots « ${first.title} ».`,
+              hint: first.date ? `Indice : ${first.date}` : 'Appuie-toi sur la définition du cours.',
+              modelAnswer: first.definition,
+              explanation: `Source : ${first.sourceQuote}`
+            }]
+          },
+          { tierIndex: 4, status: 'locked', perfect: false, exercises: exList.slice(0, 2) }
+        ]
+      };
+    }
+
+    /* Custom Vector Illustrations */
+    function renderAxolotlSVG(mood = 'idle', accessory = 'backpack', size = 104) {
+      const animClass =
+        mood === 'jump' ? 'anim-jump' :
+        mood === 'sleep' ? 'anim-sleep' :
+        mood === 'wave' ? 'anim-wave' : 'anim-idle';
+
+      const eyes = mood === 'sleep'
+        ? `<path d="M64 102 Q75 110 86 102" fill="none" stroke="#242131" stroke-width="4" stroke-linecap="round"/>
+           <path d="M114 102 Q125 110 136 102" fill="none" stroke="#242131" stroke-width="4" stroke-linecap="round"/>`
+        : `<circle cx="75" cy="101" r="12.5" fill="#242131"/><circle cx="71" cy="96" r="4.2" fill="#fff"/><circle cx="79" cy="106" r="2.2" fill="#FFD34E"/>
+           <circle cx="125" cy="101" r="12.5" fill="#242131"/><circle cx="121" cy="96" r="4.2" fill="#fff"/><circle cx="129" cy="106" r="2.2" fill="#FFD34E"/>`;
+
+      const mouth = mood === 'sad'
+        ? `<path d="M88 134 Q100 124 112 134" fill="none" stroke="#5A2838" stroke-width="3.5" stroke-linecap="round"/>`
+        : mood === 'sleep'
+        ? `<circle cx="100" cy="129" r="4" fill="#F47778"/>`
+        : `<path d="M85 123 Q100 141 115 123 Z" fill="#F47778" stroke="#5A2838" stroke-width="3" stroke-linejoin="round"/>`;
+
+      const accSvg =
+        accessory === 'crown' ? `<path d="M76 52 L84 30 L100 45 L116 30 L124 52 Z" fill="#FFD34E" stroke="#7A4F00" stroke-width="3" stroke-linejoin="round"/>` :
+        accessory === 'beret' ? `<ellipse cx="100" cy="54" rx="34" ry="12" transform="rotate(-10 100 54)" fill="#B96AE8" stroke="#4D236F" stroke-width="3"/><circle cx="94" cy="40" r="4.5" fill="#8743BD"/>` :
+        accessory === 'glasses' ? `<g fill="none" stroke="#8743BD" stroke-width="3.2"><circle cx="75" cy="101" r="17"/><circle cx="125" cy="101" r="17"/><line x1="92" y1="101" x2="108" y2="101"/></g>` :
+        accessory === 'scarf' ? `<path d="M62 136 Q100 152 138 136 L136 148 Q100 163 64 148 Z" fill="#FF963F" stroke="#7A380E" stroke-width="2.5"/><rect x="112" y="146" width="13" height="24" rx="5" fill="#FF963F" stroke="#7A380E" stroke-width="2.5"/>` :
+        accessory === 'loupe' ? `<g transform="translate(132,126)"><circle cx="14" cy="14" r="11" fill="#DDF5FA" stroke="#2B9792" stroke-width="3"/><line x1="6" y1="22" x2="-4" y2="34" stroke="#7A4F00" stroke-width="4" stroke-linecap="round"/></g>` : '';
+
+      return `
+        <div class="relative inline-block ${animClass}">
+          <svg width="${size}" height="${size}" viewBox="0 0 200 200" role="img" aria-label="Mascotte Axolotl">
+            <!-- Tail -->
+            <path d="M40 156 Q16 150 24 132 Q38 136 52 146 Z" fill="#48C5C0" stroke="#215B62" stroke-width="3.5"/>
+            <!-- Orange Backpack & Rolled Mat -->
+            <rect x="118" y="112" width="44" height="44" rx="14" fill="#FF963F" stroke="#7A380E" stroke-width="3.5"/>
+            <rect x="114" y="96" width="46" height="16" rx="8" fill="#F2E2BE" stroke="#7A5A2A" stroke-width="3"/>
+            <rect x="131" y="130" width="18" height="11" rx="4" fill="#FFD34E" stroke="#7A380E" stroke-width="2.5"/>
+            <!-- Body -->
+            <ellipse cx="100" cy="148" rx="42" ry="36" fill="#48C5C0" stroke="#215B62" stroke-width="3.5"/>
+            <ellipse cx="100" cy="153" rx="26" ry="26" fill="#FFF4D8"/>
+            <!-- Feet -->
+            <ellipse cx="74" cy="180" rx="14" ry="7" fill="#48C5C0" stroke="#215B62" stroke-width="3"/>
+            <ellipse cx="126" cy="180" rx="14" ry="7" fill="#48C5C0" stroke="#215B62" stroke-width="3"/>
+            <!-- Coral Gills -->
+            <g fill="#F47778" stroke="#7E2B37" stroke-width="3" stroke-linejoin="round">
+              <path d="M48 84 L18 66 L33 91 L14 102 L44 108 Z"/>
+              <path d="M50 112 L24 122 L48 126 Z"/>
+              <path d="M152 84 L182 66 L167 91 L186 102 L156 108 Z"/>
+              <path d="M150 112 L176 122 L152 126 Z"/>
+            </g>
+            <!-- Head -->
+            <ellipse cx="100" cy="98" rx="56" ry="48" fill="#48C5C0" stroke="#215B62" stroke-width="3.5"/>
+            <circle cx="91" cy="64" r="4" fill="#2CA39E"/>
+            <circle cx="106" cy="60" r="3" fill="#2CA39E"/>
+            <circle cx="115" cy="68" r="3.5" fill="#2CA39E"/>
+            <ellipse cx="58" cy="113" rx="8" ry="5" fill="#FFB3B6" opacity="0.85"/>
+            <ellipse cx="142" cy="113" rx="8" ry="5" fill="#FFB3B6" opacity="0.85"/>
+            ${eyes}
+            ${mouth}
+            ${accSvg}
+            <!-- Arms -->
+            <ellipse cx="54" cy="142" rx="11" ry="15" transform="rotate(24 54 142)" fill="#48C5C0" stroke="#215B62" stroke-width="3"/>
+            <ellipse cx="146" cy="142" rx="11" ry="15" transform="rotate(-24 146 142)" fill="#48C5C0" stroke="#215B62" stroke-width="3"/>
+          </svg>
+          ${mood === 'sleep' ? `
+            <span class="absolute -top-1 right-2 font-display font-bold text-[#8743BD] text-sm" style="animation:zzzFloat 2s infinite">Z</span>
+            <span class="absolute top-2 right-0 font-display font-bold text-[#B96AE8] text-xs" style="animation:zzzFloat 2s 0.7s infinite">z</span>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderCompanionSVG(id, size = 56) {
+      if (id === 'axolotl') return renderAxolotlSVG(state.mascotState, state.equippedAccessory, size);
+      if (id === 'orbi') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" aria-label="Orbi">
+          <ellipse cx="60" cy="68" rx="38" ry="40" fill="#B96AE8" stroke="#532677" stroke-width="4"/>
+          <path d="M28 40 L34 18 L52 34 Z" fill="#B96AE8" stroke="#532677" stroke-width="4"/>
+          <path d="M92 40 L86 18 L68 34 Z" fill="#B96AE8" stroke="#532677" stroke-width="4"/>
+          <circle cx="46" cy="58" r="13" fill="#fff" stroke="#532677" stroke-width="3.5"/>
+          <circle cx="74" cy="58" r="13" fill="#fff" stroke="#532677" stroke-width="3.5"/>
+          <circle cx="46" cy="58" r="5" fill="#242131"/><circle cx="74" cy="58" r="5" fill="#242131"/>
+          <line x1="59" y1="58" x2="61" y2="58" stroke="#532677" stroke-width="3.5"/>
+          <path d="M54 70 L66 70 L60 80 Z" fill="#FFD34E" stroke="#7A4F00" stroke-width="2.5"/>
+          <rect x="42" y="84" width="36" height="22" rx="4" fill="#FFFDF8" stroke="#532677" stroke-width="3"/>
+          <line x1="60" y1="84" x2="60" y2="106" stroke="#8743BD" stroke-width="2.5"/>
+        </svg>`;
+      }
+      if (id === 'pico') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" aria-label="Pico">
+          <path d="M26 48 L22 16 L50 38 Z" fill="#FF963F" stroke="#7A380E" stroke-width="4"/>
+          <path d="M94 48 L98 16 L70 38 Z" fill="#FF963F" stroke="#7A380E" stroke-width="4"/>
+          <ellipse cx="60" cy="68" rx="38" ry="34" fill="#FF963F" stroke="#7A380E" stroke-width="4"/>
+          <path d="M24 68 Q60 106 96 68 Q60 84 24 68 Z" fill="#FFF4D8"/>
+          <circle cx="46" cy="60" r="6" fill="#242131"/><circle cx="74" cy="60" r="6" fill="#242131"/>
+          <ellipse cx="60" cy="72" rx="6" ry="4" fill="#242131"/>
+          <circle cx="94" cy="88" r="14" fill="#FFD34E" stroke="#7A4F00" stroke-width="3"/>
+          <path d="M94 78 L98 88 L94 98 L90 88 Z" fill="#F47778"/>
+        </svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" aria-label="Milo">
+        <ellipse cx="60" cy="72" rx="38" ry="30" fill="#65C98A" stroke="#26643F" stroke-width="4"/>
+        <ellipse cx="60" cy="52" rx="28" ry="24" fill="#65C98A" stroke="#26643F" stroke-width="4"/>
+        <circle cx="50" cy="48" r="5" fill="#242131"/><circle cx="70" cy="48" r="5" fill="#242131"/>
+        <path d="M52 60 Q60 66 68 60" fill="none" stroke="#26643F" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="88" cy="70" r="12" fill="#DDF5FA" stroke="#2B9792" stroke-width="3.5"/>
+        <line x1="96" y1="80" x2="106" y2="92" stroke="#7A4F00" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function getActiveChapter() {
+      return state.chapters.find(c => c.id === state.activeChapterId) || state.chapters[0];
+    }
+
+    /* Views */
+    function renderTopBar() {
+      return `
+        <header class="sticky top-0 z-30 bg-[#FFFDF8]/92 backdrop-blur-md border-b border-[#EFEAE0] px-4 py-2.5 flex items-center justify-between gap-2 relative">
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF963F]/15 text-[#B9560A] font-extrabold text-sm ${state.flamePulse ? 'anim-flame' : ''}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#FF963F"><path d="M12 2c1 4 6 6.5 6 12a6 6 0 1 1-12 0c0-2.8 1.5-5 3-6.5-.2 2 .8 3.2 2 3.5C10.5 7 11 4.5 12 2z"/></svg>
+              <span>${state.streak}</span>
+            </div>
+            <div class="flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFD34E]/25 text-[#7A5400] font-extrabold text-sm">
+              <span>⚡</span><span>${state.xp}</span>
+            </div>
+            <div class="flex items-center gap-1 px-3 py-1 rounded-full bg-[#48C5C0]/20 text-[#1D7A76] font-extrabold text-sm">
+              <span>💎</span><span>${state.gems}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F47778]/15 text-[#BE3B3E] font-extrabold text-sm" title="Les révisions fragiles restent accessibles même à 0 cœur">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#F47778"><path d="M12 21s-7-4.5-9.5-8.5C.5 9 2.5 5 6.5 5c2.2 0 4 1.2 5.5 3 1.5-1.8 3.3-3 5.5-3 4 0 6 4 4 7.5C19 16.5 12 21 12 21z"/></svg>
+            <span>${state.hearts}</span>
+          </div>
+          ${state.floatingReward ? `
+            <div class="absolute left-1/2 top-10 z-50 px-3 py-1 rounded-full bg-[#FFD34E] text-[#4A3200] font-display font-bold text-xs shadow-md anim-float-reward">
+              ${state.floatingReward.text}
+            </div>
+          ` : ''}
+        </header>
+      `;
+    }
+
+    function renderParcours() {
+      const ch = getActiveChapter();
+      const doneCount = ch.tiers.filter(t => t.status === 'completed').length;
+      const pct = Math.round((doneCount / ch.tiers.length) * 100);
+      const offsets = ['translate-x-0', 'translate-x-12', '-translate-x-10', 'translate-x-10', 'translate-x-0'];
+
+      return `
+        <div class="pb-28 relative overflow-hidden">
+          <!-- Organic layered meadow SVG background -->
+          <svg class="absolute inset-x-0 top-0 w-full h-[680px] pointer-events-none opacity-65" viewBox="0 0 440 680" preserveAspectRatio="none">
+            <path d="M0 160 Q110 120 220 160 T440 150 L440 680 L0 680 Z" fill="#F5FBF1"/>
+            <path d="M0 290 Q120 240 240 290 T440 280 L440 680 L0 680 Z" fill="#EBF7E5"/>
+            <circle cx="52" cy="240" r="7" fill="#FFD34E" opacity="0.6"/>
+            <circle cx="388" cy="360" r="8" fill="#F47778" opacity="0.45"/>
+            <circle cx="64" cy="470" r="6" fill="#B96AE8" opacity="0.35"/>
+            <circle cx="372" cy="540" r="10" fill="#48C5C0" opacity="0.28"/>
+          </svg>
+
+          <div class="relative z-10 px-4 pt-3 space-y-3">
+            <!-- Chapter selector pills -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${state.chapters.map(c => `
+                <button onclick="selectChapter('${c.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap border-2 transition ${c.id === ch.id ? 'bg-[#8743BD] text-white border-[#8743BD]' : 'bg-white text-[#524E63] border-[#EFEAE0]'}">
+                  ${c.subject} · ${c.title.slice(0, 22)}${c.title.length > 22 ? '…' : ''}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Colored Chapter Banner with progress ring -->
+            <div class="rounded-3xl p-4 text-white flex items-center justify-between gap-3 shadow-lg" style="background:${ch.bannerColor}; box-shadow:0 6px 0 rgba(40,20,70,0.18)">
+              <div class="min-w-0">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider opacity-90">${ch.subject} · ${ch.notions.length} notions</div>
+                <h1 class="text-lg font-display font-bold leading-snug truncate">${ch.title}</h1>
+                <div class="text-[11px] opacity-85 mt-0.5">${ch.sourceLabel}</div>
+              </div>
+              <div class="relative w-14 h-14 shrink-0">
+                <svg class="w-14 h-14 -rotate-90" viewBox="0 0 48 48">
+                  <circle cx="24" cy="24" r="19" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="5"/>
+                  <circle cx="24" cy="24" r="19" fill="none" stroke="#FFD34E" stroke-width="5" stroke-linecap="round"
+                    stroke-dasharray="${2 * Math.PI * 19}" stroke-dashoffset="${2 * Math.PI * 19 * (1 - pct / 100)}"/>
+                </svg>
+                <span class="absolute inset-0 flex items-center justify-center text-xs font-black">${pct}%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sinuous vertical stepping-stone path -->
+          <div class="relative z-10 px-4 py-7 flex flex-col items-center gap-6">
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 360 590" preserveAspectRatio="none">
+              <path d="M180 42 C265 110, 265 150, 180 205 C95 258, 95 310, 180 362 C265 415, 250 475, 180 545"
+                    fill="none" stroke="#E4DFD3" stroke-width="14" stroke-linecap="round"/>
+              <path class="anim-path-stroke" d="M180 42 C265 110, 265 150, 180 205 C95 258, 95 310, 180 362 C265 415, 250 475, 180 545"
+                    fill="none" stroke="#B96AE8" stroke-width="6" stroke-dasharray="14 12" stroke-linecap="round"/>
+            </svg>
+
+            ${ch.tiers.map((tier, idx) => {
+              const meta = TIERS_META[idx];
+              const isLocked = tier.status === 'locked';
+              const isDone = tier.status === 'completed';
+              const isCurrent = tier.status === 'current';
+              const bg = isLocked ? '#E9E8EC' : isDone ? '#FFD34E' : meta.color;
+              const sh = isLocked ? '#CAC8D2' : isDone ? '#D6A118' : meta.shadow;
+
+              return `
+                <div class="relative z-10 flex flex-col items-center ${offsets[idx % offsets.length]}">
+                  ${isDone ? `<span class="absolute -top-4 text-xl anim-star">⭐</span>` : ''}
+                  <button
+                    ${isLocked ? 'disabled' : `onclick="openTierModal('${ch.id}', ${idx})"`}
+                    class="path-node ${isCurrent ? 'anim-pulse-node' : ''} ${isLocked ? 'cursor-not-allowed text-[#7B7888]' : 'text-white'}"
+                    style="background:${bg}; box-shadow:0 7px 0 ${sh};">
+                    <span class="text-xl font-black leading-none">${isLocked ? '🔒' : isDone ? '✓' : idx === 3 ? '👑' : idx + 1}</span>
+                    <span class="text-[9px] font-extrabold uppercase tracking-wide mt-0.5">${meta.name}</span>
+                  </button>
+                  <div class="mt-2 px-3 py-0.5 rounded-full bg-white/95 border border-[#EFEAE0] text-[11px] font-extrabold text-[#363247] shadow-sm">
+                    ${meta.label}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+
+            <!-- Companion Axolotl welcoming card -->
+            <div class="kq-card p-3.5 flex items-center gap-3 w-full mt-2">
+              <div class="shrink-0 cursor-pointer" onclick="waveMascot()">
+                ${renderAxolotlSVG(state.mascotState, state.equippedAccessory, 76)}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[11px] font-extrabold uppercase text-[#28948F]">Compagnon</div>
+                <p class="text-xs font-bold text-[#363247] leading-snug mt-0.5">
+                  Touche un palier coloré pour lancer ta session, ou importe ton cours dans « Mon cours » !
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMonCours() {
+      const d = state.draftCourse;
+      return `
+        <div class="p-4 space-y-4 pb-28 anim-pop">
+          <div class="space-y-1">
+            <h1 class="text-xl font-display font-bold">Mon cours</h1>
+            <p class="text-xs text-[#6C697A] font-semibold">Colle ton cours : l’analyseur extrait les notions, dates et relations en gardant la citation exacte.</p>
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="loadSampleCourse('ses')" class="btn-3d btn-turquoise flex-1 py-2.5 text-xs">Exemple SES</button>
+            <button onclick="loadSampleCourse('hggsp')" class="btn-3d btn-purple flex-1 py-2.5 text-xs">Exemple HGGSP</button>
+          </div>
+
+          <div class="kq-card p-4 space-y-3">
+            <div class="grid grid-cols-3 gap-2">
+              <select id="course-subject" onchange="updateDraftField('subject', this.value)" class="col-span-1 px-2.5 py-2.5 rounded-xl border-2 border-[#EFEAE0] bg-[#FFFDF8] text-xs font-extrabold">
+                ${['HGGSP','SES','Histoire','Géo','Philo','Sciences'].map(s => `<option value="${s}" ${d.subject === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+              <input id="course-title" value="${d.title.replace(/"/g, '&quot;')}" oninput="updateDraftField('title', this.value)" type="text" placeholder="Titre du chapitre" class="col-span-2 px-3 py-2.5 rounded-xl border-2 border-[#EFEAE0] bg-[#FFFDF8] text-xs font-bold"/>
+            </div>
+
+            <textarea id="course-text" rows="6" oninput="updateDraftField('text', this.value)" placeholder="Colle ici ton texte de cours (1 notion ou définition par ligne idéalement)..." class="w-full px-3 py-2.5 rounded-2xl border-2 border-[#EFEAE0] bg-[#FFFDF8] text-xs leading-relaxed">${d.text}</textarea>
+
+            <button onclick="analyzeDraftCourse()" class="btn-3d btn-purple w-full py-3 text-sm">
+              Analyser & Créer le parcours
+            </button>
+          </div>
+
+          ${d.parsedNotions ? `
+            <div class="kq-card p-4 space-y-3 anim-pop">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-[11px] font-extrabold uppercase text-[#3B9C61]">Aperçu hiérarchique</div>
+                  <div class="font-display font-bold text-sm">${d.subject} → ${d.title || 'Nouveau chapitre'}</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-[#65C98A]/20 text-[#287145] text-xs font-extrabold">${d.parsedNotions.length} notions</span>
+              </div>
+
+              <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                ${d.parsedNotions.map((n, idx) => `
+                  <div class="p-3 rounded-2xl bg-[#FFFDF8] border border-[#EFEAE0] space-y-1">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="font-extrabold text-xs">${n.title} ${n.date ? `<span class="px-1.5 py-0.5 rounded bg-[#FFD34E]/35 text-[#6E4D00] text-[10px]">${n.date}</span>` : ''}</div>
+                      <button onclick="removeParsedNotion(${idx})" class="text-[11px] font-bold text-[#C6494B]">Retirer</button>
+                    </div>
+                    <p class="text-[11px] text-[#4C495C]">${n.definition}</p>
+                    <p class="text-[10px] italic text-[#8743BD] truncate">Source : ${n.sourceQuote}</p>
+                  </div>
+                `).join('')}
+              </div>
+
+              <button onclick="commitCourseToPath()" class="btn-3d btn-green w-full py-3 text-sm">
+                Ajouter au Parcours (5 paliers)
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderCollection() {
+      const companions = [
+        { id: 'axolotl', name: 'Axolotl', role: 'Mascotte exploratrice' },
+        { id: 'orbi', name: 'Orbi', role: 'Hibou · Définitions' },
+        { id: 'pico', name: 'Pico', role: 'Renard · Découverte' },
+        { id: 'milo', name: 'Milo', role: 'Tortue · Raisonnement' }
+      ];
+
+      return `
+        <div class="p-4 space-y-4 pb-28 anim-pop">
+          <h1 class="text-xl font-display font-bold">Collection</h1>
+
+          <!-- Companions -->
+          <div class="grid grid-cols-2 gap-2.5">
+            ${companions.map(c => `
+              <div class="kq-card p-3 flex flex-col items-center text-center gap-1">
+                ${renderCompanionSVG(c.id, 62)}
+                <div class="font-display font-bold text-sm mt-1">${c.name}</div>
+                <div class="text-[11px] text-[#6C697A] font-semibold">${c.role}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Chests -->
+          <div class="space-y-2">
+            <h2 class="font-display font-bold text-base">Coffres de récompenses</h2>
+            <div class="grid grid-cols-3 gap-2.5">
+              ${state.chests.map(ch => `
+                <div class="kq-card p-3 flex flex-col items-center text-center gap-1.5">
+                  <div class="text-3xl ${ch.state === 'opening' ? 'anim-chest-shake' : ''}">${ch.state === 'open' ? '✨' : '🧰'}</div>
+                  <div class="font-extrabold text-[11px]">${ch.tier}</div>
+                  <button ${ch.state !== 'closed' ? 'disabled' : `onclick="openChest('${ch.id}')"`}
+                    class="btn-3d ${ch.state === 'open' ? 'btn-gray' : 'btn-yellow'} w-full py-1.5 text-[11px]">
+                    ${ch.state === 'open' ? 'Ouvert' : 'Ouvrir'}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Cosmetics -->
+          <div class="kq-card p-4 space-y-2.5">
+            <h2 class="font-display font-bold text-base">Accessoires de l’Axolotl</h2>
+            <div class="grid grid-cols-2 gap-2">
+              ${ACCESSORIES.map(a => {
+                const owned = state.ownedAccessories.includes(a.id);
+                const eq = state.equippedAccessory === a.id;
+                return `
+                  <button onclick="buyOrEquipAccessory('${a.id}')" class="p-3 rounded-2xl border-2 text-left transition ${eq ? 'border-[#B96AE8] bg-[#B96AE8]/10' : 'border-[#EFEAE0] bg-[#FFFDF8]'}">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xl">${a.icon}</span>
+                      <span class="text-[10px] font-extrabold ${eq ? 'text-[#8743BD]' : owned ? 'text-[#3B9C61]' : 'text-[#1D7A76]'}">
+                        ${eq ? 'Équipé' : owned ? 'Équiper' : `${a.cost} 💎`}
+                      </span>
+                    </div>
+                    <div class="font-extrabold text-xs mt-1">${a.name}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Medals -->
+          <div class="kq-card p-4 space-y-2">
+            <h2 class="font-display font-bold text-base">Médailles</h2>
+            <div class="grid grid-cols-2 gap-2">
+              ${state.medals.map(m => `
+                <div class="p-2.5 rounded-2xl border flex items-center gap-2 ${m.unlocked ? 'bg-[#FFD34E]/20 border-[#FFD34E]' : 'bg-[#F4F3F6] border-[#E9E8EC] opacity-60'}">
+                  <span class="text-lg">${m.unlocked ? m.icon : '🔒'}</span>
+                  <span class="text-xs font-extrabold">${m.title}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuetes() {
+      const ch = getActiveChapter();
+      const fragile = ch.notions.filter(n => n.nextReviewAt <= Date.now() || n.masteryLevel === 'Oubliée' || n.masteryLevel === 'Hésitante');
+
+      return `
+        <div class="p-4 space-y-4 pb-28 anim-pop">
+          <h1 class="text-xl font-display font-bold">Quêtes & Révisions</h1>
+
+          <div class="kq-card p-4 space-y-2.5 bg-[#F5FBF1] border-[#DCEFD4]">
+            <div class="flex items-center justify-between">
+              <div class="font-display font-bold text-sm text-[#287145]">Révision rapide (FSRS)</div>
+              <span class="px-2 py-0.5 rounded-full bg-[#65C98A]/25 text-[#287145] text-[11px] font-extrabold">${fragile.length} due(s)</span>
+            </div>
+            <p class="text-xs text-[#425B4B]">Les notions fragiles restent toujours accessibles, même à 0 cœur.</p>
+            <button onclick="startFragileReview()" class="btn-3d btn-green w-full py-2.5 text-sm">
+              Lancer la révision ciblée
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            ${state.quests.map(q => {
+              const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
+              const done = q.progress >= q.target;
+              return `
+                <div class="kq-card p-4 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-extrabold text-sm">${q.title}</span>
+                    <span class="text-xs font-extrabold text-[#1D7A76] whitespace-nowrap">+${q.rewardGems}💎</span>
+                  </div>
+                  <div class="w-full h-3 rounded-full bg-[#E9E8EC] overflow-hidden">
+                    <div class="h-full bg-[#B96AE8] transition-all duration-300" style="width:${pct}%"></div>
+                  </div>
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-[#6C697A]">${q.progress}/${q.target}</span>
+                    <button ${!done || q.claimed ? 'disabled' : `onclick="claimQuest('${q.id}')"`}
+                      class="btn-3d ${q.claimed ? 'btn-gray' : done ? 'btn-yellow' : 'btn-gray'} px-3.5 py-1.5 text-xs">
+                      ${q.claimed ? 'Réclamé' : done ? 'Récupérer' : 'En cours'}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProfil() {
+      const ch = getActiveChapter();
+      const mastered = ch.notions.filter(n => n.masteryLevel === 'Maîtrisée').length;
+      const avgStab = (ch.notions.reduce((a, b) => a + b.stability, 0) / Math.max(1, ch.notions.length)).toFixed(1);
+
+      return `
+        <div class="p-4 space-y-4 pb-28 anim-pop">
+          <h1 class="text-xl font-display font-bold">Profil & Données</h1>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="kq-card p-3.5">
+              <div class="text-[11px] font-bold text-[#6C697A]">Notions maîtrisées</div>
+              <div class="text-2xl font-display font-bold text-[#3B9C61]">${mastered}/${ch.notions.length}</div>
+            </div>
+            <div class="kq-card p-3.5">
+              <div class="text-[11px] font-bold text-[#6C697A]">Stabilité moyenne</div>
+              <div class="text-2xl font-display font-bold text-[#8743BD]">${avgStab} j</div>
+            </div>
+          </div>
+
+          <div class="kq-card p-4 flex items-center justify-between">
+            <div>
+              <div class="font-extrabold text-sm">Protection de série</div>
+              <div class="text-xs text-[#6C697A]">Préserve ta flamme en cas d’absence</div>
+            </div>
+            <button onclick="toggleStreakProtection()" class="btn-3d ${state.streakProtected ? 'btn-green' : 'btn-gray'} px-4 py-2 text-xs">
+              ${state.streakProtected ? 'Active' : 'Off'}
+            </button>
+          </div>
+
+          <div class="kq-card p-4 space-y-2">
+            <h2 class="font-display font-bold text-sm">Niveaux de maîtrise (${ch.subject})</h2>
+            ${ch.notions.map(n => `
+              <div class="p-2.5 rounded-2xl bg-[#FFFDF8] border border-[#EFEAE0] flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-extrabold text-xs truncate">${n.title}</div>
+                  <div class="text-[10px] text-[#6C697A]">Stabilité ${n.stability.toFixed(1)}j · ${n.successes}✓ / ${n.errors}✗</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${n.masteryLevel === 'Maîtrisée' ? 'bg-[#65C98A]/25 text-[#287145]' : n.masteryLevel === 'Comprise' ? 'bg-[#48A9E8]/20 text-[#1F6592]' : 'bg-[#FF963F]/20 text-[#A84F08]'}">
+                  ${n.masteryLevel}
+                </span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="exportBackup()" class="btn-3d btn-turquoise flex-1 py-2.5 text-xs">Exporter JSON</button>
+            <button onclick="resetAll()" class="btn-3d btn-coral flex-1 py-2.5 text-xs">Réinitialiser V2</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBottomNav() {
+      const tabs = [
+        { id: 'parcours', label: 'Parcours', svg: `<path d="M12 3l8 6v11h-6v-6h-4v6H4V9l8-6z"/>` },
+        { id: 'cours', label: 'Mon cours', svg: `<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2V5zm4 2h6v2H8V7zm0 4h6v2H8v-2z"/>` },
+        { id: 'collection', label: 'Collection', svg: `<path d="M4 9h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9zm2-4h12l2 3H4l2-3z"/>` },
+        { id: 'quetes', label: 'Quêtes', svg: `<path d="M12 2l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17l-5.9 3 1.2-6.5L2.5 8.9l6.6-.9L12 2z"/>` },
+        { id: 'profil', label: 'Profil', svg: `<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>` }
+      ];
+      return `
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 bg-[#FFFDF8]/95 backdrop-blur-md border-t border-[#EFEAE0] px-2 py-2 grid grid-cols-5 gap-1">
+          ${tabs.map(t => {
+            const active = state.tab === t.id;
+            return `
+              <button onclick="setTab('${t.id}')" class="flex flex-col items-center justify-center py-1.5 rounded-2xl transition ${active ? 'bg-[#B96AE8]/15 text-[#8743BD]' : 'text-[#7B7888]'}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">${t.svg}</svg>
+                <span class="text-[10px] font-extrabold mt-0.5">${t.label}</span>
+              </button>
+            `;
+          }).join('')}
+        </nav>
+      `;
+    }
+
+    function renderTierModal() {
+      if (!state.modalTier) return '';
+      const ch = state.chapters.find(c => c.id === state.modalTier.chapterId);
+      const meta = TIERS_META[state.modalTier.tierIndex];
+      return `
+        <div class="fixed inset-0 z-50 bg-black/45 flex items-end sm:items-center justify-center p-4" onclick="closeTierModal()">
+          <div class="w-full max-w-[410px] bg-[#FFFDF8] rounded-3xl p-5 space-y-4 anim-pop shadow-2xl border-2 border-[#EFEAE0]" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold text-white" style="background:${meta.color}">${meta.label}</span>
+              <span class="text-xs font-extrabold text-[#8743BD]">+${meta.xp} XP</span>
+            </div>
+            <div class="flex items-center gap-3">
+              ${renderCompanionSVG(meta.companion, 64)}
+              <div>
+                <h3 class="font-display font-bold text-lg leading-tight">${ch.title}</h3>
+                <p class="text-xs text-[#6C697A] font-semibold mt-0.5">Objectif : ${meta.subtitle}</p>
+              </div>
+            </div>
+            <div class="flex gap-2.5">
+              <button onclick="closeTierModal()" class="btn-3d btn-gray flex-1 py-3 text-sm">Fermer</button>
+              <button onclick="startSession('${ch.id}', ${state.modalTier.tierIndex})" class="btn-3d btn-purple flex-1 py-3 text-sm">Commencer</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSession() {
+      const s = state.session;
+      if (!s) return '';
+      const ex = s.exercises[s.index] || s.exercises[0];
+      const pct = Math.round(((s.index + (s.feedback ? 1 : 0)) / Math.max(1, s.exercises.length)) * 100);
+
+      let content = '';
+      if (ex.type === 'match') {
+        content = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-2">
+              ${ex.pairs.map((p, idx) => {
+                const matched = s.matchedPairs.includes(idx);
+                const selected = s.selectedLeft === idx;
+                return `<button ${matched ? 'disabled' : `onclick="pickLeft(${idx})"`} class="w-full p-3 rounded-2xl border-2 text-xs font-extrabold transition ${matched ? 'bg-[#65C98A]/20 border-[#65C98A]' : selected ? 'bg-[#B96AE8]/15 border-[#B96AE8]' : 'bg-white border-[#EFEAE0]'}">${p.left}</button>`;
+              }).join('')}
+            </div>
+            <div class="space-y-2">
+              ${ex.pairs.map((p, idx) => {
+                const matched = s.matchedPairs.includes(idx);
+                return `<button ${matched ? 'disabled' : `onclick="pickRight(${idx})"`} class="w-full p-3 rounded-2xl border-2 text-xs font-extrabold transition ${matched ? 'bg-[#65C98A]/20 border-[#65C98A]' : 'bg-white border-[#EFEAE0]'}">${p.right}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (ex.type === 'blank') {
+        content = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap gap-2">
+              ${ex.chips.map(word => `
+                <button ${s.feedback ? 'disabled' : `onclick="answerBlank('${word.replace(/'/g, "\\'")}')"`} class="px-4 py-2.5 rounded-2xl border-2 border-[#EFEAE0] bg-white font-extrabold text-sm hover:border-[#B96AE8] transition">
+                  ${word}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (ex.type === 'synthesis') {
+        content = `
+          <div class="space-y-3">
+            <textarea id="synth-input" rows="4" placeholder="Rédige ta réponse avec tes propres mots..." class="w-full p-3 rounded-2xl border-2 border-[#EFEAE0] bg-white text-sm"></textarea>
+            ${!s.feedback ? `
+              <button onclick="revealSynthesis()" class="btn-3d btn-purple w-full py-3 text-sm">Comparer avec le cours</button>
+            ` : `
+              <div class="p-3 rounded-2xl bg-[#48A9E8]/15 border border-[#48A9E8] text-xs font-semibold">
+                <strong>Repère attendu :</strong> ${ex.modelAnswer}
+              </div>
+            `}
+          </div>
+        `;
+      } else {
+        content = `
+          <div class="space-y-2.5">
+            ${ex.options.map((opt, idx) => `
+              <button ${s.feedback ? 'disabled' : `onclick="answerQCM(${idx})"`} class="w-full p-3.5 rounded-2xl border-2 border-[#EFEAE0] bg-white text-left text-sm font-bold hover:border-[#B96AE8] transition ${s.feedback && idx === ex.answer ? 'border-[#65C98A] bg-[#65C98A]/15' : ''}">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="fixed inset-0 z-50 bg-[#FFFDF8] flex flex-col max-w-[440px] mx-auto">
+          <div class="p-4 flex items-center gap-3 border-b border-[#EFEAE0]">
+            <button onclick="exitSession()" class="w-9 h-9 rounded-full bg-[#E9E8EC] font-black text-sm">✕</button>
+            <div class="flex-1 h-3 rounded-full bg-[#E9E8EC] overflow-hidden">
+              <div class="h-full bg-[#65C98A] transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+            <button onclick="useHint()" class="px-3 py-1.5 rounded-full bg-[#FFD34E]/30 text-[#7A5400] text-xs font-extrabold">Indice</button>
+          </div>
+
+          <div class="flex-1 p-4 overflow-y-auto space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="shrink-0">${renderAxolotlSVG(state.mascotState, state.equippedAccessory, 78)}</div>
+              <div class="kq-card p-3.5 flex-1 text-sm font-extrabold leading-snug ${s.feedback && !s.feedback.ok ? 'anim-shake' : ''}">${ex.prompt}</div>
+            </div>
+            ${s.hintShown ? `<div class="p-3 rounded-2xl bg-[#FFD34E]/20 border border-[#FFD34E] text-xs font-bold text-[#6E4D00]">💡 ${ex.hint}</div>` : ''}
+            ${content}
+          </div>
+
+          ${s.feedback ? `
+            <div class="p-4 border-t-2 ${s.feedback.ok ? 'bg-[#65C98A]/15 border-[#65C98A]' : 'bg-[#F47778]/15 border-[#F47778]'} space-y-2.5 anim-pop">
+              <div class="font-display font-bold text-base ${s.feedback.ok ? 'text-[#287145]' : 'text-[#A63235]'}">
+                ${s.feedback.ok ? 'Bravo ! Réponse validée' : 'On la reverra bientôt'}
+              </div>
+              <p class="text-xs text-[#312D3F] font-semibold">${ex.explanation}</p>
+              <button onclick="nextExercise()" class="btn-3d ${s.feedback.ok ? 'btn-green' : 'btn-coral'} w-full py-3 text-sm">
+                ${s.index + 1 >= s.exercises.length ? 'Terminer' : 'Continuer'}
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderChapterCelebration() {
+      if (!state.chapterCelebration) return '';
+      return `
+        <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onclick="closeCelebration()">
+          <div class="w-full max-w-[360px] bg-[#FFFDF8] rounded-3xl p-6 text-center space-y-4 anim-pop border-2 border-[#FFD34E]" onclick="event.stopPropagation()">
+            ${renderAxolotlSVG('jump', state.equippedAccessory, 110)}
+            <h2 class="font-display font-bold text-2xl text-[#8743BD]">Chapitre complété !</h2>
+            <p class="text-sm font-semibold text-[#524E63]">Tu as validé les 5 paliers. Ton axolotl va pouvoir faire une petite sieste bien méritée.</p>
+            <button onclick="closeCelebration()" class="btn-3d btn-yellow w-full py-3 text-sm">Continuer l’aventure</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('app');
+      const view =
+        state.tab === 'parcours' ? renderParcours() :
+        state.tab === 'cours' ? renderMonCours() :
+        state.tab === 'collection' ? renderCollection() :
+        state.tab === 'quetes' ? renderQuetes() : renderProfil();
+
+      root.innerHTML = `
+        ${renderTopBar()}
+        <main class="flex-1">${view}</main>
+        ${renderBottomNav()}
+        ${renderTierModal()}
+        ${renderSession()}
+        ${renderChapterCelebration()}
+        ${state.toast ? `
+          <div class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#242131] text-white text-xs font-extrabold shadow-lg anim-pop whitespace-nowrap">
+            ${state.toast}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    /* Global Event Handlers */
+    window.setTab = (tab) => { state.tab = tab; render(); };
+    window.selectChapter = (id) => { state.activeChapterId = id; saveState(); render(); };
+    window.waveMascot = () => { state.mascotState = 'wave'; render(); setTimeout(() => { state.mascotState = 'idle'; render(); }, 1800); };
+    window.openTierModal = (chapterId, tierIndex) => { state.modalTier = { chapterId, tierIndex }; render(); };
+    window.closeTierModal = () => { state.modalTier = null; render(); };
+
+    window.loadSampleCourse = (key) => {
+      const s = SAMPLE_COURSES[key];
+      state.draftCourse = { subject: s.subject, title: s.title, text: s.text, parsedNotions: null };
+      render();
+    };
+    window.updateDraftField = (field, value) => { state.draftCourse[field] = value; };
+    window.analyzeDraftCourse = () => {
+      const { subject, title, text } = state.draftCourse;
+      if (!text.trim()) { showToast('Colle un texte de cours ou charge un exemple.'); return; }
+      const parsed = parseCourseText(subject, title || 'Chapitre importé', text);
+      if (!parsed.length) { showToast('Aucune phrase exploitable détectée.'); return; }
+      state.draftCourse.parsedNotions = parsed;
+      showToast(`${parsed.length} notions extraites avec citations.`);
+    };
+    window.removeParsedNotion = (idx) => {
+      state.draftCourse.parsedNotions.splice(idx, 1);
+      render();
+    };
+    window.commitCourseToPath = () => {
+      const { subject, title, parsedNotions } = state.draftCourse;
+      if (!parsedNotions || !parsedNotions.length) return;
+      const newCh = buildChapterFromParsed(subject, title || 'Chapitre importé', parsedNotions);
+      state.chapters.push(newCh);
+      state.activeChapterId = newCh.id;
+      state.tab = 'parcours';
+      const impMedal = state.medals.find(m => m.id === 'm6');
+      if (impMedal) impMedal.unlocked = true;
+      state.draftCourse = { subject: 'SES', title: '', text: '', parsedNotions: null };
+      saveState();
+      launchConfetti(30);
+      showToast('Parcours 5 paliers généré !');
+    };
+
+    window.startSession = (chapterId, tierIndex) => {
+      const ch = state.chapters.find(c => c.id === chapterId);
+      const exs = ch.tiers[tierIndex].exercises.length ? ch.tiers[tierIndex].exercises : ch.tiers[0].exercises;
+      state.modalTier = null;
+      state.mascotState = 'idle';
+      state.session = {
+        chapterId, tierIndex, exercises: exs, index: 0,
+        correctCount: 0, noHintCount: 0, hintShown: false,
+        feedback: null, selectedLeft: null, matchedPairs: []
+      };
+      render();
+    };
+
+    window.startFragileReview = () => {
+      const ch = getActiveChapter();
+      const exs = ch.tiers[0].exercises;
+      state.session = {
+        chapterId: ch.id, tierIndex: 4, exercises: exs, index: 0,
+        correctCount: 0, noHintCount: 0, hintShown: false,
+        feedback: null, selectedLeft: null, matchedPairs: []
+      };
+      render();
+    };
+
+    window.exitSession = () => { state.session = null; state.mascotState = 'sleep'; render(); };
+    window.useHint = () => { if (state.session) { state.session.hintShown = true; render(); } };
+
+    function recordAnswer(isOk) {
+      const s = state.session;
+      const ex = s.exercises[s.index];
+      const ch = state.chapters.find(c => c.id === s.chapterId);
+      const notion = ch.notions.find(n => n.id === ex.notionId) || ch.notions[0];
+      if (notion) updateNotionSRS(notion, isOk, s.hintShown);
+      if (isOk) {
+        s.correctCount += 1;
+        if (!s.hintShown) s.noHintCount += 1;
+        state.xp += 15;
+        state.mascotState = 'jump';
+        triggerFloatingReward('+15 XP');
+        launchConfetti(22);
+      } else {
+        state.mascotState = 'sad';
+      }
+      s.feedback = { ok: isOk };
+      render();
+    }
+
+    window.answerQCM = (idx) => {
+      if (!state.session || state.session.feedback) return;
+      recordAnswer(idx === state.session.exercises[state.session.index].answer);
+    };
+    window.answerBlank = (word) => {
+      if (!state.session || state.session.feedback) return;
+      recordAnswer(word === state.session.exercises[state.session.index].answer);
+    };
+    window.pickLeft = (idx) => { state.session.selectedLeft = idx; render(); };
+    window.pickRight = (idx) => {
+      const s = state.session;
+      if (s.selectedLeft === null || s.feedback) return;
+      if (s.selectedLeft === idx) {
+        s.matchedPairs.push(idx);
+        s.selectedLeft = null;
+        if (s.matchedPairs.length === s.exercises[s.index].pairs.length) recordAnswer(true);
+        else render();
+      } else {
+        s.selectedLeft = null;
+        recordAnswer(false);
+      }
+    };
+    window.revealSynthesis = () => { recordAnswer(true); };
+
+    window.nextExercise = () => {
+      const s = state.session;
+      if (s.index + 1 < s.exercises.length) {
+        s.index += 1;
+        s.feedback = null;
+        s.hintShown = false;
+        s.selectedLeft = null;
+        s.matchedPairs = [];
+        state.mascotState = 'idle';
+        render();
+        return;
+      }
+
+      const ch = state.chapters.find(c => c.id === s.chapterId);
+      const tier = ch.tiers[s.tierIndex];
+      tier.status = 'completed';
+      if (s.correctCount === s.exercises.length) tier.perfect = true;
+      if (ch.tiers[s.tierIndex + 1] && ch.tiers[s.tierIndex + 1].status === 'locked') {
+        ch.tiers[s.tierIndex + 1].status = 'current';
+      }
+
+      state.gems += 10;
+      state.flamePulse = true;
+      setTimeout(() => { state.flamePulse = false; render(); }, 600);
+      const q2 = state.quests.find(q => q.id === 'q2');
+      if (q2) q2.progress = Math.min(q2.target, q2.progress + 1);
+      const q3 = state.quests.find(q => q.id === 'q3');
+      if (q3) q3.progress = Math.min(q3.target, q3.progress + s.noHintCount);
+
+      state.session = null;
+      state.mascotState = 'sleep';
+
+      if (ch.tiers.every(t => t.status === 'completed')) {
+        const cm = state.medals.find(m => m.id === 'm3');
+        if (cm) cm.unlocked = true;
+        state.chapterCelebration = ch.id;
+        launchConfetti(60);
+      } else {
+        triggerFloatingReward('+10 💎');
+      }
+      saveState();
+      render();
+    };
+
+    window.closeCelebration = () => { state.chapterCelebration = null; render(); };
+
+    window.openChest = (id) => {
+      const ch = state.chests.find(c => c.id === id);
+      if (!ch || ch.state !== 'closed') return;
+      ch.state = 'opening';
+      render();
+      setTimeout(() => {
+        ch.state = 'open';
+        state.gems += ch.rewardGems;
+        saveState();
+        launchConfetti(40);
+        triggerFloatingReward(`+${ch.rewardGems} 💎`);
+        render();
+      }, 520);
+    };
+
+    window.buyOrEquipAccessory = (id) => {
+      const acc = ACCESSORIES.find(a => a.id === id);
+      if (state.ownedAccessories.includes(id)) {
+        state.equippedAccessory = id;
+        saveState();
+        render();
+        return;
+      }
+      if (state.gems < acc.cost) {
+        showToast('Pas assez de gemmes ! Ouvre un coffre.');
+        return;
+      }
+      state.gems -= acc.cost;
+      state.ownedAccessories.push(id);
+      state.equippedAccessory = id;
+      saveState();
+      triggerFloatingReward(`-${acc.cost} 💎`);
+      showToast(`${acc.name} équipé !`);
+    };
+
+    window.claimQuest = (id) => {
+      const q = state.quests.find(x => x.id === id);
+      if (!q || q.claimed || q.progress < q.target) return;
+      q.claimed = true;
+      state.gems += q.rewardGems;
+      state.xp += q.rewardXp;
+      saveState();
+      launchConfetti(26);
+      triggerFloatingReward(`+${q.rewardGems} 💎`);
+    };
+
+    window.toggleStreakProtection = () => { state.streakProtected = !state.streakProtected; saveState(); render(); };
+    window.exportBackup = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'knowledge-quest-v2-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Sauvegarde exportée !');
+    };
+    window.resetAll = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(DEFAULT_STATE);
+      render();
+      showToast('Données V2 réinitialisées.');
+    };
+
+    render();
+  </script>
+
+  <script>
+    // Enregistrement PWA : permet l'installation et les mises à jour du cache.
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("Service worker non enregistré :", err);
+        });
+      });
+    }
+  </script>
+
+</body>
+</html>
